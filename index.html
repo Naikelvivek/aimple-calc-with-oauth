@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcAuth — Secure Calculator</title>
+  <meta name="description" content="A beautiful, secure calculator app with Google OAuth sign-in. Sign in with your Google account to access the full-featured calculator." />
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Config (Client ID) — EDIT THIS FILE FIRST -->
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <!-- Background canvas -->
+  <div class="bg-canvas" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <div id="app">
+
+    <!-- ══════════════════════════════════
+         SIGN IN VIEW
+    ══════════════════════════════════ -->
+    <section id="view-signin" class="view" aria-label="Sign In">
+      <div class="card">
+
+        <!-- Brand -->
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🧮</div>
+          <span class="brand-name">CalcAuth</span>
+        </div>
+
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to your account to continue</p>
+
+        <!-- Error / info banner -->
+        <div id="signin-banner" class="banner" role="alert"></div>
+
+        <!-- Google Sign-In button (rendered by GIS) -->
+        <div id="google-signin-btn-container" aria-label="Sign in with Google"></div>
+
+        <div class="divider">or sign in with email</div>
+
+        <!-- Email / Password form -->
+        <form id="signin-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signin-email">Email address</label>
+            <input
+              class="form-input"
+              type="email"
+              id="signin-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signin-password">Password</label>
+            <input
+              class="form-input"
+              type="password"
+              id="signin-password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="signin-submit-btn">
+            Sign In
+          </button>
+        </form>
+
+        <p class="switch-link">
+          Don't have an account?
+          <a id="go-signup" role="button" tabindex="0" aria-label="Go to sign up page">Create one</a>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         SIGN UP VIEW
+    ══════════════════════════════════ -->
+    <section id="view-signup" class="view" aria-label="Sign Up">
+      <div class="card">
+
+        <!-- Brand -->
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🧮</div>
+          <span class="brand-name">CalcAuth</span>
+        </div>
+
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-subtitle">Sign up to get instant access to the calculator</p>
+
+        <!-- Error / info banner -->
+        <div id="signup-banner" class="banner" role="alert"></div>
+
+        <!-- Google Sign-Up button (rendered by GIS) -->
+        <div id="google-signup-btn-container" aria-label="Sign up with Google"></div>
+
+        <div class="divider">or sign up with email</div>
+
+        <!-- Sign-up form -->
+        <form id="signup-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="signup-name"
+              name="name"
+              placeholder="Jane Doe"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email address</label>
+            <input
+              class="form-input"
+              type="email"
+              id="signup-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-password">Password</label>
+            <input
+              class="form-input"
+              type="password"
+              id="signup-password"
+              name="password"
+              placeholder="Min. 6 characters"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-confirm">Confirm password</label>
+            <input
+              class="form-input"
+              type="password"
+              id="signup-confirm"
+              name="confirm"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="signup-submit-btn">
+            Create Account
+          </button>
+        </form>
+
+        <p class="switch-link">
+          Already have an account?
+          <a id="go-signin" role="button" tabindex="0" aria-label="Go to sign in page">Sign in</a>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         CALCULATOR VIEW
+    ══════════════════════════════════ -->
+    <section id="view-calc" class="view" aria-label="Calculator">
+
+      <!-- User header -->
+      <header class="calc-header">
+        <div class="user-info">
+          <div id="user-avatar-wrap" aria-hidden="true">
+            <div class="user-avatar-placeholder">U</div>
+          </div>
+          <div>
+            <div class="user-name"  id="user-name">User</div>
+            <div class="user-email" id="user-email"></div>
+          </div>
+        </div>
+        <button class="btn btn-signout" id="btn-signout" aria-label="Sign out">
+          Sign out
+        </button>
+      </header>
+
+      <!-- Calculator body -->
+      <main class="calc-card" role="main" aria-label="Calculator">
+
+        <!-- Display -->
+        <div class="calc-display" aria-live="polite" aria-atomic="true">
+          <div id="display-history"  class="display-history"  aria-label="Expression history"></div>
+          <div id="display-current"  class="display-current"  aria-label="Current value">0</div>
+        </div>
+
+        <!-- Button grid -->
+        <div id="calc-grid" class="calc-grid" role="group" aria-label="Calculator buttons">
+          <!-- Populated by calculator.js -->
+        </div>
+
+      </main>
+
+    </section>
+
+  </div><!-- /#app -->
+
+  <!-- Scripts (order matters) -->
+  <script src="js/calculator.js"></script>
+  <script src="js/auth.js"></script>
+
+</body>
+</html>
